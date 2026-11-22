@@ -7,6 +7,26 @@
 @tailwind utilities;
 
 /* ============================================================
+   CINEPICK — "Electric Neon" theme tokens
+   Rich-dark navy base with electric blue / cyan / violet accents.
+   ============================================================ */
+:root {
+  --ink-950: #0b1020; /* page base */
+  --ink-900: #111a2e; /* surfaces */
+  --ink-800: #1a2440; /* elevated surfaces */
+  --ink-border: #233252;
+  --neon-blue: #3b82f6;
+  --neon-cyan: #22d3ee;
+  --neon-violet: #8b5cf6;
+}
+
+/* Cinematic display font for big titles (hero, logo, section heads). */
+.font-display {
+  font-family: "Space Grotesk", "Inter", ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+/* ============================================================
    CINEPICK — custom styles beyond Tailwind utilities
    (ported from the original src/app/globals.css "Hotstar polish")
    ============================================================ */
@@ -53,10 +73,20 @@
   animation: slide-in-left 0.3s ease-out;
 }
 
-/* Keep the page black until React mounts so there is no flash. */
+/* Rich-dark gradient base — replaces the flat near-black body. */
+body {
+  background:
+    radial-gradient(1100px 520px at 12% -8%, rgba(59, 130, 246, 0.14), transparent 60%),
+    radial-gradient(900px 480px at 88% 12%, rgba(139, 92, 246, 0.12), transparent 60%),
+    radial-gradient(1000px 600px at 50% 110%, rgba(34, 211, 238, 0.08), transparent 65%),
+    linear-gradient(180deg, #0b1020 0%, #0d1428 45%, #0b1020 100%);
+  background-attachment: fixed;
+}
+
+/* Keep the page dark until React mounts so there is no flash. */
 #root:not(:has(*)) {
   min-height: 100vh;
-  background: #000;
+  background: #0b1020;
 }
 
 /* ============================================================
@@ -77,8 +107,72 @@ body {
 
 /* Visible keyboard focus everywhere, without showing on mouse clicks. */
 :focus-visible {
-  outline: 2px solid #fb7185;
+  outline: 2px solid #38bdf8;
   outline-offset: 2px;
+}
+
+/* ============================================================
+   Motion polish for the anime.js layer
+   ============================================================ */
+
+/* Buttons that spawn ripples need relative + hidden overflow. */
+.ripple-btn {
+  position: relative;
+  overflow: hidden;
+}
+
+/* Click ripple span (spawned by lib/motion.js ripple helper). */
+.ripple-span {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0) 70%);
+  transform: scale(0);
+}
+
+/* 3D tilt: parent perspective for the glow cards. */
+.perspective-row {
+  perspective: 900px;
+}
+
+/* Neon glow card border on hover (paired with anime.js tilt). */
+.glow-card {
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.glow-card:hover {
+  border-color: rgba(59, 130, 246, 0.55) !important;
+  box-shadow: 0 18px 45px -12px rgba(59, 130, 246, 0.35), 0 0 0 1px rgba(34, 211, 238, 0.15);
+}
+
+/* Section header underline sweep (toggled by the scroll-reveal hook). */
+.section-underline {
+  position: relative;
+}
+.section-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -6px;
+  height: 3px;
+  width: 64px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #3b82f6, #22d3ee);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
+}
+.section-underline.in-view::after,
+[data-reveal].in-view .section-underline::after {
+  transform: scaleX(1);
+}
+
+/* Slow ambient pulse behind the featured poster. */
+@keyframes neon-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+.neon-float {
+  animation: neon-float 6s ease-in-out infinite;
 }
 
 /* Bottom-sheet slide-up used by the movie modal on phones. */
@@ -100,8 +194,13 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .kenburns-layer,
   .animate-slide-in-left,
-  .animate-sheet-up {
+  .animate-sheet-up,
+  .neon-float {
     animation: none !important;
+  }
+  .section-underline::after {
+    transition: none;
+    transform: scaleX(1);
   }
   html {
     scroll-behavior: auto;

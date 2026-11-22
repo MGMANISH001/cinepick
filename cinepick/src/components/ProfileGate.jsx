@@ -42,8 +42,8 @@ function ProfileGate({ onSelect }) {
 
       <div className="relative z-10 flex min-h-[100dvh] flex-col items-center justify-center px-4 py-12 sm:py-16">
         <div className="mb-8 text-center sm:mb-10">
-          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] uppercase tracking-[0.25em] text-rose-200 backdrop-blur">
-            <span className="h-1.5 w-1.5 rounded-full bg-rose-500" aria-hidden="true" />
+          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] uppercase tracking-[0.25em] text-blue-200 backdrop-blur">
+            <span className="h-1.5 w-1.5 rounded-full bg-blue-500" aria-hidden="true" />
             CINEPICK
           </div>
           <h1 className="text-3xl font-black tracking-tight min-[400px]:text-4xl sm:text-6xl">
@@ -71,7 +71,7 @@ function ProfileGate({ onSelect }) {
             className="group flex w-24 flex-col items-center gap-3 sm:w-32"
             aria-label="Add a new profile"
           >
-            <div className="grid h-24 w-24 place-items-center rounded-2xl border border-dashed border-white/20 bg-white/5 text-white/40 transition-all group-hover:border-rose-400/60 group-hover:bg-rose-500/10 group-hover:text-rose-300 sm:h-32 sm:w-32">
+            <div className="grid h-24 w-24 place-items-center rounded-2xl border border-dashed border-white/20 bg-white/5 text-white/40 transition-all group-hover:border-blue-400/60 group-hover:bg-blue-500/10 group-hover:text-blue-300 sm:h-32 sm:w-32">
               <Icon name="Plus" className="h-8 w-8" />
             </div>
             <span className="text-sm text-zinc-400 group-hover:text-white">
@@ -132,7 +132,7 @@ function ProfileTile({ profile, onSelect, editing, onRemove }) {
         <button
           onClick={onRemove}
           aria-label={`Remove ${profile.name} profile`}
-          className="absolute -right-2 -top-2 grid h-9 w-9 place-items-center rounded-full bg-rose-500 text-white shadow-lg shadow-rose-500/40 transition-transform hover:scale-110"
+          className="absolute -right-2 -top-2 grid h-9 w-9 place-items-center rounded-full bg-blue-500 text-white shadow-lg shadow-blue-500/40 transition-transform hover:scale-110"
         >
           <Icon name="Trash2" className="h-4 w-4" />
         </button>
@@ -156,7 +156,7 @@ function AddProfileModal({ onClose, onCreate }) {
     <div className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-4 backdrop-blur-sm">
       <form
         onSubmit={handleSubmit}
-        className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-3xl border border-white/10 bg-zinc-950 p-5 shadow-2xl sm:p-6"
+        className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-3xl border border-white/10 bg-[#0B1020] p-5 shadow-2xl sm:p-6"
       >
         <div className="mb-5 flex items-start justify-between">
           <h2 className="text-xl font-black tracking-tight text-white">
@@ -196,7 +196,7 @@ function AddProfileModal({ onClose, onCreate }) {
           onChange={(e) => setName(e.target.value)}
           placeholder="e.g. Riley"
           maxLength={20}
-          className="mb-5 w-full rounded-xl border border-white/10 bg-zinc-900 px-4 py-3 text-base text-white sm:text-sm placeholder:text-zinc-500 focus:border-rose-400/50 focus:outline-none focus:ring-2 focus:ring-rose-400/30"
+          className="mb-5 w-full rounded-xl border border-white/10 bg-[#111A2E] px-4 py-3 text-base text-white sm:text-sm placeholder:text-zinc-500 focus:border-blue-400/50 focus:outline-none focus:ring-2 focus:ring-blue-400/30"
         />
 
         <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-zinc-400">
@@ -227,7 +227,7 @@ function AddProfileModal({ onClose, onCreate }) {
           className={cn(
             "w-full rounded-full px-5 py-3 text-sm font-semibold transition-all",
             name.trim()
-              ? "bg-gradient-to-r from-rose-500 to-fuchsia-500 text-white shadow-lg shadow-rose-500/30 hover:scale-[1.02]"
+              ? "bg-gradient-to-r from-blue-500 to-violet-500 text-white shadow-lg shadow-blue-500/30 hover:scale-[1.02]"
               : "cursor-not-allowed bg-white/5 text-zinc-500"
           )}
         >

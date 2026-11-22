@@ -63,7 +63,7 @@ function ProfileBadge({ onOpenAdd, onManage, compact = false }) {
       {open && (
         <div
           role="menu"
-          className="absolute bottom-full left-0 top-auto z-50 mb-2 w-64 overflow-hidden rounded-2xl border border-white/10 bg-zinc-950/95 shadow-2xl backdrop-blur-xl"
+          className="absolute bottom-full left-0 top-auto z-50 mb-2 w-64 overflow-hidden rounded-2xl border border-white/10 bg-[#0B1020]/95 shadow-2xl backdrop-blur-xl"
         >
           <div className="px-4 py-3 text-[11px] uppercase tracking-[0.2em] text-zinc-500">
             Switch profile
@@ -87,7 +87,7 @@ function ProfileBadge({ onOpenAdd, onManage, compact = false }) {
                 <AvatarChip profile={p} small />
                 <span className="flex-1 truncate">{p.name}</span>
                 {p.id === activeProfile.id && (
-                  <Icon name="UserCheck" className="h-4 w-4 text-rose-400" />
+                  <Icon name="UserCheck" className="h-4 w-4 text-blue-400" />
                 )}
               </button>
             ))}

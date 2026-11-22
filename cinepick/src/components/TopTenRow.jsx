@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { Icon } from "./Icon";
 import { MoviePoster } from "./MoviePoster";
 import { cn } from "../lib/utils";
+import { pop } from "../lib/motion";
 import anime from "animejs";
 
 // ============================================================
@@ -48,33 +49,25 @@ function TopTenRow({ movies, onOpen, liked, onToggleLike }) {
     });
   }
 
-  useEffect(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-    const items = el.querySelectorAll("[data-row-item]");
-    anime({
-      targets: Array.from(items),
-      opacity: [0, 1],
-      translateY: [20, 0],
-      duration: 700,
-      delay: anime.stagger(60, { start: 80 }),
-      easing: "easeOutCubic",
-    });
-  }, []);
 
   return (
-    <section className="relative">
-      <div className="mb-3 flex items-center gap-2 px-4 sm:px-8">
-        <span className="rounded-md bg-gradient-to-r from-rose-500 to-fuchsia-500 px-2 py-0.5 text-[10px] font-black uppercase tracking-widest text-white">
+    <section
+      data-reveal=""
+      data-reveal-items="[data-row-item]"
+      data-reveal-stagger="60"
+      className="relative"
+    >
+      <div data-reveal-item="" className="mb-4 flex items-center gap-2 px-4 sm:px-8">
+        <span className="rounded-md bg-gradient-to-r from-blue-500 to-violet-500 px-2 py-0.5 text-[10px] font-black uppercase tracking-widest text-white shadow-lg shadow-blue-500/30">
           Top 10
         </span>
-        <h2 className="text-lg font-black tracking-tight text-white sm:text-2xl">
+        <h2 className="section-underline font-display text-lg font-bold tracking-tight text-white sm:text-2xl">
           Top 10 Today
         </h2>
       </div>
 
       <div
-        className="group relative"
+        className="group perspective-row relative"
         onMouseEnter={() => setHovering(true)}
         onMouseLeave={() => setHovering(false)}
       >
@@ -82,7 +75,7 @@ function TopTenRow({ movies, onOpen, liked, onToggleLike }) {
           onClick={() => scrollBy(-700)}
           aria-label="Scroll left"
           className={cn(
-            "absolute left-1 top-0 z-20 grid h-full w-10 place-items-center bg-gradient-to-r from-black/80 to-transparent text-white transition-opacity sm:left-2",
+            "absolute left-1 top-0 z-20 grid h-full w-10 place-items-center bg-gradient-to-r from-[#0B1020]/90 to-transparent text-white transition-opacity sm:left-2",
             canLeft && hovering ? "opacity-100" : "pointer-events-none opacity-0"
           )}
         >
@@ -109,7 +102,7 @@ function TopTenRow({ movies, onOpen, liked, onToggleLike }) {
           onClick={() => scrollBy(700)}
           aria-label="Scroll right"
           className={cn(
-            "absolute right-1 top-0 z-20 grid h-full w-10 place-items-center bg-gradient-to-l from-black/80 to-transparent text-white transition-opacity sm:right-2",
+            "absolute right-1 top-0 z-20 grid h-full w-10 place-items-center bg-gradient-to-l from-[#0B1020]/90 to-transparent text-white transition-opacity sm:right-2",
             canRight && hovering ? "opacity-100" : "pointer-events-none opacity-0"
           )}
         >
@@ -129,9 +122,10 @@ function TopTenCard({ movie, rank, liked, onOpen, onToggleLike }) {
       {/* Giant rank number */}
       <span
         aria-hidden="true"
-        className="pointer-events-none select-none text-[6.5rem] font-black leading-none text-transparent sm:text-[9rem]"
+        className="font-display pointer-events-none select-none text-[6.5rem] font-bold leading-none text-transparent sm:text-[9rem]"
         style={{
-          WebkitTextStroke: "2px rgba(255,255,255,0.45)",
+          WebkitTextStroke: rank <= 3 ? "2px rgba(96,165,250,0.75)" : "2px rgba(96,165,250,0.45)",
+          textShadow: "0 0 28px rgba(59,130,246,0.35)",
           marginRight: "-1.25rem",
         }}
       >
@@ -139,7 +133,7 @@ function TopTenCard({ movie, rank, liked, onOpen, onToggleLike }) {
       </span>
 
       {/* Poster card */}
-      <div className="relative w-28 shrink-0 overflow-hidden rounded-lg border border-white/10 bg-zinc-900 shadow-lg min-[400px]:w-32 sm:w-36">
+      <div className="relative w-28 shrink-0 overflow-hidden rounded-lg border border-white/10 bg-[#111A2E] shadow-lg min-[400px]:w-32 sm:w-36">
         <button
           onClick={() => onOpen(movie)}
           className="group/poster block aspect-[2/3] w-full"
@@ -152,12 +146,18 @@ function TopTenCard({ movie, rank, liked, onOpen, onToggleLike }) {
           {movie.rating.toFixed(1)}
         </div>
         <button
-          onClick={() => onToggleLike(movie.id)}
+          onClick={(e) => {
+            e.stopPropagation();
+            pop(e.currentTarget);
+            onToggleLike(movie.id);
+          }}
           aria-label={liked ? `Remove ${movie.title} from watchlist` : `Add ${movie.title} to watchlist`}
           aria-pressed={liked}
           className={cn(
             "absolute bottom-1.5 right-1.5 grid h-8 w-8 place-items-center rounded-full border border-white/10 backdrop-blur transition-colors",
-            liked ? "bg-rose-500 text-white" : "bg-black/60 text-white/70 hover:bg-black/80"
+            liked
+              ? "bg-blue-500 text-white shadow-lg shadow-blue-500/40"
+              : "bg-black/60 text-white/70 hover:bg-blue-500/30 hover:text-white"
           )}
         >
           <span className="text-xs">{liked ? "✓" : "+"}</span>

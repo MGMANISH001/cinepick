@@ -44,7 +44,7 @@ function ParticleBackground() {
         vx: (Math.random() - 0.5) * 0.18,
         vy: (Math.random() - 0.5) * 0.18,
         alpha: 0.15 + Math.random() * 0.5,
-        hue: Math.random() < 0.5 ? 0 : 270, // red or purple
+        hue: [190, 210, 265][Math.floor(Math.random() * 3)], // cyan / blue / violet
       }));
     }
 

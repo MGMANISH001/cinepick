@@ -19,7 +19,7 @@ function GenreFilter({ selected, onToggle, onClear }) {
         className={cn(
           "min-h-9 shrink-0 snap-start whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors",
           selected.length === 0
-            ? "border-rose-400 bg-rose-500/20 text-rose-200"
+            ? "border-blue-400 bg-blue-500/20 text-blue-200"
             : "border-white/10 bg-white/5 text-zinc-400 hover:border-white/25 hover:text-white"
         )}
       >
@@ -35,7 +35,7 @@ function GenreFilter({ selected, onToggle, onClear }) {
             className={cn(
               "min-h-9 shrink-0 snap-start whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors",
               active
-                ? "border-transparent bg-gradient-to-r from-rose-500 to-fuchsia-500 text-white"
+                ? "border-transparent bg-gradient-to-r from-blue-500 to-violet-500 text-white"
                 : "border-white/10 bg-white/5 text-zinc-400 hover:border-white/25 hover:text-white"
             )}
           >

@@ -48,40 +48,33 @@ function ContentRow({ title, subtitle, badge, children, className }) {
     });
   }
 
-  // Staggered fade-in for row items on first mount.
-  useEffect(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-    const items = el.querySelectorAll("[data-row-item]");
-    if (!items.length) return;
-    anime({
-      targets: Array.from(items),
-      opacity: [0, 1],
-      translateY: [16, 0],
-      duration: 600,
-      delay: anime.stagger(50, { start: 60 }),
-      easing: "easeOutCubic",
-    });
-  }, []);
 
   return (
-    <section className={cn("relative", className)}>
-      <div className="mb-3 flex items-end justify-between gap-4 px-4 sm:px-8">
+    <section
+      data-reveal=""
+      data-reveal-items="[data-row-item]"
+      data-reveal-stagger="45"
+      className={cn("relative", className)}
+    >
+      <div
+        data-reveal-item=""
+        className="mb-4 flex items-end justify-between gap-4 px-4 sm:px-8"
+      >
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             {badge}
-            <h2 className="text-lg font-black tracking-tight text-white sm:text-2xl">
+            <h2 className="section-underline font-display text-lg font-bold tracking-tight text-white sm:text-2xl">
               {title}
             </h2>
           </div>
           {subtitle && (
-            <p className="mt-0.5 text-xs text-zinc-400 sm:text-sm">{subtitle}</p>
+            <p className="mt-1.5 text-xs text-zinc-400 sm:text-sm">{subtitle}</p>
           )}
         </div>
       </div>
 
       <div
-        className="group relative"
+        className="group perspective-row relative"
         onMouseEnter={() => setHovering(true)}
         onMouseLeave={() => setHovering(false)}
       >
@@ -90,7 +83,7 @@ function ContentRow({ title, subtitle, badge, children, className }) {
           onClick={() => scrollBy(-Math.min(scrollRef.current?.clientWidth ?? 600, 700))}
           aria-label="Scroll left"
           className={cn(
-            "absolute left-1 top-0 z-20 grid h-full w-10 place-items-center bg-gradient-to-r from-black/80 to-transparent text-white transition-opacity sm:left-2",
+            "absolute left-1 top-0 z-20 grid h-full w-10 place-items-center bg-gradient-to-r from-[#0B1020]/90 to-transparent text-white transition-opacity sm:left-2",
             canLeft && hovering ? "opacity-100" : "pointer-events-none opacity-0"
           )}
         >
@@ -110,7 +103,7 @@ function ContentRow({ title, subtitle, badge, children, className }) {
           onClick={() => scrollBy(Math.min(scrollRef.current?.clientWidth ?? 600, 700))}
           aria-label="Scroll right"
           className={cn(
-            "absolute right-1 top-0 z-20 grid h-full w-10 place-items-center bg-gradient-to-l from-black/80 to-transparent text-white transition-opacity sm:right-2",
+            "absolute right-1 top-0 z-20 grid h-full w-10 place-items-center bg-gradient-to-l from-[#0B1020]/90 to-transparent text-white transition-opacity sm:right-2",
             canRight && hovering ? "opacity-100" : "pointer-events-none opacity-0"
           )}
         >

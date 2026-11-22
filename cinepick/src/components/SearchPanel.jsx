@@ -54,9 +54,9 @@ function SearchPanel({ open, onClose, onPickMovie, liked, onToggleLike }) {
   }
 
   return (
-      <div className="fixed inset-0 z-50 overflow-y-auto bg-black md:left-20">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-[#0B1020] md:left-20">
       {/* Sticky search header */}
-      <div className="sticky top-0 z-10 border-b border-white/10 bg-black">
+      <div className="sticky top-0 z-10 border-b border-white/10 bg-[#0B1020]">
         <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-4 sm:px-6">
           <Icon name="Search" className="h-5 w-5 shrink-0 text-zinc-500" />
           <input
@@ -113,7 +113,7 @@ function SearchPanel({ open, onClose, onPickMovie, liked, onToggleLike }) {
           /* ---- Trending recommendations when search is empty ---- */
           <div>
             <h2 className="mb-4 flex items-center gap-2 text-lg font-bold text-white">
-              <Icon name="Flame" className="h-5 w-5 text-rose-400" />
+              <Icon name="Flame" className="h-5 w-5 text-blue-400" />
               Trending Searches
             </h2>
             <p className="mb-5 text-sm text-zinc-400">

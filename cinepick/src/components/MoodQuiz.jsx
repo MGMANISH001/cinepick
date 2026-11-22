@@ -1,10 +1,11 @@
 // (Vite ESM port — imports injected by scripts/port_to_vite.py)
 
-import { useState,} from "react";
+import { useState } from "react";
 import { Icon } from "./Icon";
 import { ALL_GENRES, ALL_MOODS, MOVIES } from "../data/movies";
 import { useStaggerEntrance } from "../hooks/useStaggerEntrance";
 import { cn } from "../lib/utils";
+import { ripple } from "../lib/motion";
 
 // ============================================================
 // CINEPICK — 3-step mood quiz (mood → genre → review)
@@ -17,13 +18,7 @@ function MoodQuiz({ onComplete, onReset, initial }) {
   const [step, setStep] = useState("mood");
   const [moods, setMoods] = useState(initial.moods);
   const [genres, setGenres] = useState(initial.genres);
-  // Hook only re-runs when `step` changes; passing the full opts object
-// every render would create a new reference and trigger exhaustive-deps.
-// The `selector` is a stable string literal, so [step] is the only
-// meaningful dependency. Suppress both ESLint and JetBrains' own
-// exhaustive-deps inspector (which does not respect eslint-disable).
-// noinspection ReactHookExhaustiveDeps
-// eslint-disable-next-line react-hooks/exhaustive-deps
+
   const moodRef = useStaggerEntrance({ selector: "[data-chip]", deps: [step] });
 
   function toggle(list, set, value) {
@@ -43,11 +38,11 @@ function MoodQuiz({ onComplete, onReset, initial }) {
   }
 
   const canProceed =
-      step === "mood"
-          ? moods.length > 0
-          : step === "genre"
-              ? genres.length > 0 || moods.length > 0
-              : true;
+    step === "mood"
+      ? moods.length > 0
+      : step === "genre"
+        ? genres.length > 0 || moods.length > 0
+        : true;
 
   const progress = step === "mood" ? 33 : step === "genre" ? 66 : 100;
 
@@ -57,13 +52,13 @@ function MoodQuiz({ onComplete, onReset, initial }) {
       className="relative mx-auto w-full max-w-5xl scroll-mt-20 px-4 py-12 sm:px-6 sm:py-24"
     >
       <div className="mb-10 text-center">
-        <span className="inline-flex items-center gap-2 rounded-full border border-rose-500/30 bg-rose-500/10 px-3 py-1 text-[11px] uppercase tracking-[0.25em] text-rose-200">
+        <span className="inline-flex items-center gap-2 rounded-full border border-blue-500/30 bg-blue-500/10 px-3 py-1 text-[11px] uppercase tracking-[0.25em] text-blue-200">
           <Icon name="Sparkles" className="h-3.5 w-3.5" />
           Taste Engine
         </span>
         <h2 className="mt-4 text-[1.75rem] font-black leading-tight tracking-tight text-white min-[400px]:text-3xl sm:text-5xl">
           Tell us how you{" "}
-          <span className="bg-gradient-to-r from-rose-400 to-fuchsia-400 bg-clip-text text-transparent">
+          <span className="bg-gradient-to-r from-blue-400 to-violet-400 bg-clip-text text-transparent">
             feel
           </span>
         </h2>
@@ -84,7 +79,7 @@ function MoodQuiz({ onComplete, onReset, initial }) {
         </div>
         <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-white/10">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-rose-500 to-fuchsia-500 transition-all duration-500"
+            className="h-full rounded-full bg-gradient-to-r from-blue-500 to-violet-500 transition-all duration-500"
             style={{ width: `${progress}%` }}
           />
         </div>
@@ -92,7 +87,7 @@ function MoodQuiz({ onComplete, onReset, initial }) {
 
       <div
         ref={moodRef}
-        className="rounded-3xl border border-white/10 bg-zinc-900/50 p-4 backdrop-blur min-[400px]:p-6 sm:p-10"
+        className="rounded-3xl border border-white/10 bg-[#111A2E]/50 p-4 backdrop-blur min-[400px]:p-6 sm:p-10"
       >
         {step === "mood" && (
           <div>
@@ -139,7 +134,7 @@ function MoodQuiz({ onComplete, onReset, initial }) {
 
         {step === "review" && (
           <div className="text-center">
-            <div className="mx-auto mb-5 grid h-14 w-14 place-items-center rounded-full bg-gradient-to-br from-rose-500 to-fuchsia-500 shadow-lg shadow-rose-500/40">
+            <div className="mx-auto mb-5 grid h-14 w-14 place-items-center rounded-full bg-gradient-to-br from-blue-500 to-violet-500 shadow-lg shadow-blue-500/40">
               <Icon name="Heart" className="h-7 w-7 fill-white text-white" />
             </div>
             <h3 className="text-2xl font-black text-white">Ready to roll?</h3>
@@ -165,19 +160,25 @@ function MoodQuiz({ onComplete, onReset, initial }) {
         {/* Footer nav */}
         <div className="mt-8 flex items-center justify-between gap-3">
           <button
-            onClick={goBack}
-            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/10 px-4 py-2 text-sm font-medium text-zinc-300 transition-colors hover:border-white/30 hover:text-white"
+            onClick={(e) => {
+              ripple(e);
+              goBack();
+            }}
+            className="ripple-btn inline-flex min-h-11 items-center gap-2 rounded-full border border-white/10 px-4 py-2 text-sm font-medium text-zinc-300 transition-colors hover:border-blue-400/40 hover:text-white"
           >
             <Icon name="RotateCcw" className="h-3.5 w-3.5" />
             {step === "mood" ? "Cancel" : "Back"}
           </button>
           <button
-            onClick={goNext}
+            onClick={(e) => {
+              ripple(e);
+              goNext();
+            }}
             disabled={!canProceed}
             className={cn(
-              "inline-flex min-h-11 items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-all sm:px-6",
+              "ripple-btn inline-flex min-h-11 items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-all sm:px-6",
               canProceed
-                ? "bg-gradient-to-r from-rose-500 to-fuchsia-500 text-white shadow-lg shadow-rose-500/30 hover:scale-[1.03]"
+                ? "bg-gradient-to-r from-blue-500 to-violet-500 text-white shadow-lg shadow-blue-500/30 hover:scale-[1.03]"
                 : "cursor-not-allowed bg-white/5 text-zinc-500"
             )}
           >
@@ -206,7 +207,7 @@ function Chip({ active, onClick, label }) {
         !active &&
           "border-white/10 bg-white/5 text-zinc-300 hover:border-white/25 hover:text-white",
         active &&
-          "border-transparent bg-gradient-to-r from-rose-500 to-fuchsia-500 text-white shadow-lg shadow-rose-500/30"
+          "border-transparent bg-gradient-to-r from-blue-500 to-violet-500 text-white shadow-lg shadow-blue-500/30"
       )}
     >
       {label}

@@ -5,6 +5,7 @@ import { Icon } from "./Icon";
 import { MoviePoster } from "./MoviePoster";
 import { ParticleBackground } from "./ParticleBackground";
 import { cn } from "../lib/utils";
+import { ripple } from "../lib/motion";
 import anime from "animejs";
 
 // ============================================================
@@ -158,11 +159,11 @@ function HeroCarousel({ slides, onPlay, onMoreInfo, onJumpToQuiz }) {
         <div className="flex flex-col gap-5">
           <div
             data-hero-block=""
-            className="inline-flex items-center gap-2 self-start rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] uppercase tracking-[0.25em] text-rose-200 backdrop-blur"
+            className="inline-flex items-center gap-2 self-start rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] uppercase tracking-[0.25em] text-blue-200 backdrop-blur"
           >
             <span className="relative flex h-1.5 w-1.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-rose-400 opacity-75" />
-              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-rose-500" />
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-blue-400 opacity-75" />
+              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-blue-500" />
             </span>
             Featured
           </div>
@@ -227,22 +228,31 @@ function HeroCarousel({ slides, onPlay, onMoreInfo, onJumpToQuiz }) {
           {/* CTAs */}
           <div data-hero-block="" className="flex flex-wrap items-center gap-3">
             <button
-              onClick={() => onPlay(current)}
-              className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-black shadow-xl sm:px-7 transition-transform hover:scale-[1.03] sm:text-base"
+              onClick={(e) => {
+                ripple(e);
+                onPlay(current);
+              }}
+              className="ripple-btn inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-black shadow-xl shadow-blue-500/20 sm:px-7 transition-transform hover:scale-[1.03] sm:text-base"
             >
               <Icon name="Play" className="h-4 w-4 fill-black" />
               Play
             </button>
             <button
-              onClick={() => onMoreInfo(current)}
-              className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-6 py-3 text-sm font-bold text-white backdrop-blur sm:px-7 transition-colors hover:bg-white/20 sm:text-base"
+              onClick={(e) => {
+                ripple(e);
+                onMoreInfo(current);
+              }}
+              className="ripple-btn inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-6 py-3 text-sm font-bold text-white backdrop-blur sm:px-7 transition-colors hover:border-blue-400/40 hover:bg-blue-500/20 sm:text-base"
             >
               <Icon name="Info" className="h-4 w-4" />
               More Info
             </button>
             <button
-              onClick={onJumpToQuiz}
-              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-rose-500 to-fuchsia-500 px-5 py-3 text-sm font-bold text-white shadow-xl shadow-rose-500/30 transition-transform hover:scale-[1.03] sm:text-base"
+              onClick={(e) => {
+                ripple(e);
+                onJumpToQuiz();
+              }}
+              className="ripple-btn inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-blue-500 to-violet-500 px-5 py-3 text-sm font-bold text-white shadow-xl shadow-blue-500/30 transition-transform hover:scale-[1.03] sm:text-base"
             >
               Take Mood Quiz
             </button>
@@ -258,7 +268,7 @@ function HeroCarousel({ slides, onPlay, onMoreInfo, onJumpToQuiz }) {
                 aria-current={i === index}
                 className={cn(
                   "relative h-1.5 rounded-full transition-all after:absolute after:-inset-x-1 after:-inset-y-3 after:content-['']",
-                  i === index ? "w-8 bg-rose-500" : "w-3 bg-white/30 hover:bg-white/50"
+                  i === index ? "w-8 bg-blue-500" : "w-3 bg-white/30 hover:bg-white/50"
                 )}
               />
             ))}
@@ -272,9 +282,9 @@ function HeroCarousel({ slides, onPlay, onMoreInfo, onJumpToQuiz }) {
         <div className="pointer-events-none relative hidden md:block">
           <div
             aria-hidden="true"
-            className="absolute left-1/2 top-1/2 h-2/3 w-2/3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-rose-500/15 blur-3xl"
+            className="absolute left-1/2 top-1/2 h-2/3 w-2/3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-br from-blue-500/25 via-cyan-400/10 to-violet-500/20 blur-3xl"
           />
-          <div className="relative mx-auto w-52 overflow-hidden rounded-2xl border border-white/15 shadow-[0_24px_80px_-20px_rgba(0,0,0,0.95)] ring-1 ring-black/40 lg:w-60">
+          <div className="neon-float relative mx-auto w-52 overflow-hidden rounded-2xl border border-blue-400/25 shadow-[0_24px_80px_-20px_rgba(0,0,0,0.95),0_0_50px_-12px_rgba(59,130,246,0.45)] ring-1 ring-black/40 lg:w-60">
             <div className="aspect-[2/3]">
               <MoviePoster key={current.id} movie={current} fit="cover" eager />
             </div>

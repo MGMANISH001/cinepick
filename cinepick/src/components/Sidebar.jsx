@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { Icon } from "./Icon";
 import { ProfileBadge } from "./ProfileBadge";
 import { cn } from "../lib/utils";
+import { ripple } from "../lib/motion";
 import anime from "animejs";
 
 // ============================================================
@@ -90,6 +91,26 @@ function Sidebar({
       easing: "easeOutCubic",
     });
   }, []);
+  // Logo letters pop in one by one; replay when the rail expands so the
+  // full wordmark feels alive on every hover-open.
+  function playLogo() {
+    const node = navRef.current;
+    if (!node) return;
+    const letters = node.querySelectorAll("[data-logo-letter]");
+    if (!letters.length) return;
+    anime({
+      targets: Array.from(letters),
+      opacity: [0, 1],
+      translateY: [10, 0],
+      scale: [0.6, 1],
+      duration: 520,
+      delay: anime.stagger(38),
+      easing: "easeOutBack(1.4)",
+    });
+  }
+  useEffect(() => {
+    playLogo();
+  }, [hoverExpanded]);
 
   // Mobile drawer: Escape closes it and the page behind it stops scrolling.
   useEffect(() => {
@@ -109,12 +130,7 @@ function Sidebar({
   function handleNavSelect(item) {
     item.onSelect();
     setMobileOpen(false);
-    // Only close the search panel when navigating AWAY from search.
-    // (Don't close it when the Search button itself is clicked — that
-    // would immediately undo the onOpenSearch call above.)
-    if (item.id !== "search") {
-      onCloseSearch?.();
-    }
+    onCloseSearch?.(); // close the search panel if it's open
   }
 
   // The rail is rendered twice (desktop fixed + mobile drawer) with an
@@ -124,8 +140,8 @@ function Sidebar({
       <aside
         ref={navRef}
         className={cn(
-            "flex h-full flex-col border-r border-white/10 bg-zinc-950 transition-[width] duration-300 ease-out",
-            expanded ? "w-64 max-w-[85vw] shadow-2xl shadow-black/60 backdrop-blur-xl" : "w-20"
+          "flex h-full flex-col border-r border-white/10 bg-[#0B1020]/95 backdrop-blur-xl transition-[width] duration-300 ease-out",
+          expanded ? "w-64 max-w-[85vw] shadow-2xl shadow-black/60" : "w-20"
         )}
         aria-label="Main navigation"
         aria-expanded={expanded}
@@ -133,12 +149,30 @@ function Sidebar({
         {/* Logo */}
         <div data-sidebar-block="" className="flex items-center px-4 py-5">
           <span className="grid w-12 shrink-0 place-items-center">
-            <span className="grid h-9 w-9 place-items-center rounded-lg bg-gradient-to-br from-rose-500 to-fuchsia-500 shadow-lg shadow-rose-500/30">
+            <span className="grid h-9 w-9 place-items-center rounded-lg bg-gradient-to-br from-blue-500 to-violet-500 shadow-lg shadow-blue-500/30">
               <Icon name="Film" className="h-5 w-5 text-white" />
             </span>
           </span>
           <Reveal expanded={expanded}>
-            <span className="pl-1 text-lg font-black tracking-tight text-white">CINEPICK</span>
+            <span
+              data-logo-word=""
+              className="font-display pl-1 text-lg font-bold tracking-tight text-white"
+            >
+              {"CINEPICK".split("").map((ch, i) => (
+                <span
+                  key={i}
+                  data-logo-letter=""
+                  className="inline-block"
+                  style={
+                    i >= 4
+                      ? { color: "transparent", background: "linear-gradient(120deg,#22d3ee,#8b5cf6)", WebkitBackgroundClip: "text", backgroundClip: "text" }
+                      : undefined
+                  }
+                >
+                  {ch}
+                </span>
+              ))}
+            </span>
           </Reveal>
         </div>
 
@@ -159,14 +193,14 @@ function Sidebar({
                 expanded ? "pr-2 hover:translate-x-1" : "pr-0"
               )}
             >
-              <span className="grid w-12 shrink-0 place-items-center text-zinc-400 transition-colors group-hover:text-rose-400">
+              <span className="grid w-12 shrink-0 place-items-center text-zinc-400 transition-colors group-hover:text-blue-400">
                 <Icon name={item.icon} className="h-4 w-4" />
               </span>
               <Reveal expanded={expanded}>
                 <span>{item.label}</span>
               </Reveal>
               {expanded && (
-                <span className="h-1 w-1 rounded-full bg-rose-400 opacity-0 transition-opacity group-hover:opacity-100" />
+                <span className="h-1 w-1 rounded-full bg-blue-400 opacity-0 transition-opacity group-hover:opacity-100" />
               )}
             </button>
           ))}
@@ -184,15 +218,18 @@ function Sidebar({
             </p>
             <div className="rounded-xl border border-white/5 bg-white/[0.02] p-3">
               <div className="flex items-center gap-2 text-xs text-zinc-300">
-                <Icon name="Compass" className="h-4 w-4 text-rose-400" />
+                <Icon name="Compass" className="h-4 w-4 text-blue-400" />
                 <span className="font-semibold">Taste Engine</span>
               </div>
               <p className="mt-1 text-[11px] leading-relaxed text-zinc-500">
                 Take the Mood Quiz to get films matched to how you feel.
               </p>
               <button
-                onClick={() => handleNavSelect({ onSelect: onJumpQuiz })}
-                className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-rose-500 to-fuchsia-500 px-3 py-1.5 text-[11px] font-semibold text-white shadow-lg shadow-rose-500/30"
+                onClick={(e) => {
+                  ripple(e);
+                  handleNavSelect({ onSelect: onJumpQuiz });
+                }}
+                className="ripple-btn mt-2 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-blue-500 to-violet-500 px-3 py-1.5 text-[11px] font-semibold text-white shadow-lg shadow-blue-500/30"
               >
                 <Icon name="Sparkles" className="h-3 w-3" /> Start Quiz
               </button>
@@ -213,7 +250,7 @@ function Sidebar({
       {/* Desktop: fixed left rail — collapses to icons, expands on hover */}
       <div className="hidden md:block">
         <div
-          className="fixed inset-y-0 left-0 z-[60]"
+          className="fixed inset-y-0 left-0 z-40"
           onMouseEnter={() => setHoverExpanded(true)}
           onMouseLeave={() => setHoverExpanded(false)}
         >
@@ -225,7 +262,7 @@ function Sidebar({
       <button
         onClick={() => setMobileOpen(true)}
         aria-label="Open menu"
-        className="fixed left-3 top-3 z-[60] grid h-11 w-11 place-items-center rounded-full border border-white/10 bg-zinc-950/80 text-white shadow-lg shadow-black/40 backdrop-blur md:hidden"
+        className="fixed left-3 top-3 z-40 grid h-11 w-11 place-items-center rounded-full border border-white/10 bg-[#0B1020]/80 text-white shadow-lg shadow-black/40 backdrop-blur md:hidden"
         style={{
           marginTop: "env(safe-area-inset-top)",
           marginLeft: "env(safe-area-inset-left)",
@@ -236,7 +273,7 @@ function Sidebar({
 
       {/* Mobile drawer overlay */}
       {mobileOpen && (
-        <div className="fixed inset-0 z-[60] md:hidden">
+        <div className="fixed inset-0 z-50 md:hidden">
           <div
             className="absolute inset-0 bg-black/60 backdrop-blur-sm"
             onClick={() => setMobileOpen(false)}

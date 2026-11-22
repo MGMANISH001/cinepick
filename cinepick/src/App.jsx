@@ -1,4 +1,4 @@
-import { useState, useRef, useMemo } from "react";
+import { useEffect, useState, useRef, useMemo } from "react";
 import { ContentRow } from "./components/ContentRow";
 import { GenreFilter } from "./components/GenreFilter";
 import { HeroCarousel } from "./components/HeroCarousel";
@@ -11,8 +11,8 @@ import { SearchPanel } from "./components/SearchPanel";
 import { Sidebar } from "./components/Sidebar";
 import { TopTenRow } from "./components/TopTenRow";
 import { MOVIES, getMovieById } from "./data/movies";
-import { useStaggerEntrance } from "./hooks/useStaggerEntrance";
 import { getRecommendations, getSimilar, getTrending } from "./lib/recommender";
+import { observeReveal, ripple } from "./lib/motion";
 import { useProfile, useWatchlist } from "./store/store";
 
 // ============================================================
@@ -79,6 +79,12 @@ function App() {
     [watchlist.likedIds]
   );
 
+  // Scroll-reveal wiring: observe every [data-reveal] block whenever the
+  // set of dynamic sections can change (watchlist / picks appearing).
+  useEffect(() => {
+    document.querySelectorAll("[data-reveal]").forEach(observeReveal);
+  }, [watchlistMovies.length, recommendations.length, browseExpanded]);
+
   // Genre rows — includes "Animation" so the Anime sidebar item has a target.
   const genreRows = useMemo(() => {
     return ["Sci-Fi", "Drama", "Thriller", "Action", "Crime", "Adventure", "Animation"].map((g) => ({
@@ -144,7 +150,7 @@ function App() {
   const showShowLess = browseExpanded && browseTotalMatches > BROWSE_PREVIEW_COUNT;
 
   return (
-    <div className="min-h-[100dvh] bg-black text-white">
+    <div className="min-h-[100dvh] text-white">
       {/* === SIDEBAR === */}
       <Sidebar
         onJumpHome={jumpToHome}
@@ -177,7 +183,7 @@ function App() {
               title="Continue Watching"
               subtitle="Pick up where you left off — your saved films."
               badge={
-                <span className="rounded-md bg-rose-500/20 px-2 py-0.5 text-[10px] font-black uppercase tracking-widest text-rose-200">
+                <span className="rounded-md bg-blue-500/20 px-2 py-0.5 text-[10px] font-black uppercase tracking-widest text-blue-200">
                   My List
                 </span>
               }
@@ -200,7 +206,7 @@ function App() {
             <ContentRow
               title="Trending Now"
               subtitle="What everyone's talking about this week."
-              badge={<Icon name="Flame" className="h-4 w-4 text-rose-400" />}
+              badge={<Icon name="Flame" className="h-4 w-4 text-blue-400" />}
             >
               {trending.slice(0, 12).map((m) => (
                 <MovieCard
@@ -235,7 +241,7 @@ function App() {
                   : "Tuned to the films you've saved."
               }
               badge={
-                <span className="rounded-md bg-gradient-to-r from-rose-500 to-fuchsia-500 px-2 py-0.5 text-[10px] font-black uppercase tracking-widest text-white">
+                <span className="rounded-md bg-gradient-to-r from-blue-500 to-violet-500 px-2 py-0.5 text-[10px] font-black uppercase tracking-widest text-white">
                   For You
                 </span>
               }
@@ -253,7 +259,7 @@ function App() {
                     variant="compact"
                     footerExtra={
                       r.reasons.length > 0 ? (
-                        <p className="line-clamp-1 text-[10px] text-rose-300/80">
+                        <p className="line-clamp-1 text-[10px] text-blue-300/80">
                           {r.reasons[0]}
                         </p>
                       ) : null
@@ -293,7 +299,7 @@ function App() {
           ))}
 
           {/* === QUIZ === */}
-          <div ref={quizRef} className="scroll-mt-8">
+          <div ref={quizRef} className="scroll-mt-8" data-reveal="">
             <MoodQuiz
               initial={quizResult ?? { genres: [], moods: [] }}
               onComplete={handleQuizComplete}
@@ -304,6 +310,8 @@ function App() {
           {/* === BROWSE === */}
           <section
             ref={browseRef}
+            data-reveal=""
+            data-reveal-stagger="35"
             className="mx-auto w-full max-w-7xl scroll-mt-8 px-4 py-8 sm:px-8"
           >
             <SectionHeading
@@ -312,7 +320,7 @@ function App() {
               title="The whole library"
               subtitle="Filter by genre to narrow it down. Use the search in the sidebar to jump to a specific title."
             />
-            <div className="mb-6 flex flex-col gap-4 sm:mb-8">
+            <div className="mb-6 flex flex-col gap-4 sm:mb-8" data-reveal-item="">
               <GenreFilter
                 selected={browseGenres}
                 onToggle={toggleGenre}
@@ -331,7 +339,7 @@ function App() {
                 onToggleLike={watchlist.toggle}
               />
             ) : (
-              <div className="rounded-3xl border border-white/10 bg-zinc-900/50 p-8 text-center text-zinc-400 sm:p-12">
+              <div className="rounded-3xl border border-white/10 bg-[#111A2E]/50 p-8 text-center text-zinc-400 sm:p-12">
                 <p className="text-sm">
                   No films match your filters. Try a different genre combination.
                 </p>
@@ -341,8 +349,11 @@ function App() {
             {showSeeAll && (
               <div className="mt-8 flex justify-center">
                 <button
-                  onClick={() => setBrowseExpanded(true)}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 bg-white/5 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:border-white/30 hover:bg-white/10"
+                  onClick={(e) => {
+                    ripple(e);
+                    setBrowseExpanded(true);
+                  }}
+                  className="ripple-btn inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 bg-white/5 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:border-blue-400/40 hover:bg-blue-500/10"
                 >
                   See All {browseTotalMatches} Films
                   <Icon name="ChevronDown" className="h-4 w-4" />
@@ -352,8 +363,11 @@ function App() {
             {showShowLess && (
               <div className="mt-8 flex justify-center">
                 <button
-                  onClick={() => setBrowseExpanded(false)}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 bg-white/5 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:border-white/30 hover:bg-white/10"
+                  onClick={(e) => {
+                    ripple(e);
+                    setBrowseExpanded(false);
+                  }}
+                  className="ripple-btn inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 bg-white/5 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:border-blue-400/40 hover:bg-blue-500/10"
                 >
                   Show Less
                   <Icon name="ChevronUp" className="h-4 w-4" />
@@ -366,6 +380,8 @@ function App() {
           {watchlistMovies.length > 0 && (
             <section
               ref={watchlistRef}
+              data-reveal=""
+              data-reveal-stagger="35"
               className="mx-auto w-full max-w-7xl scroll-mt-8 px-4 py-8 sm:px-8"
             >
               <SectionHeading
@@ -385,16 +401,19 @@ function App() {
         </main>
 
         {/* === FOOTER === */}
-        <footer className="mt-auto border-t border-white/10 bg-zinc-950 pb-[env(safe-area-inset-bottom)]">
+        <footer
+          data-reveal=""
+          className="mt-auto border-t border-white/10 bg-[#0B1020]/70 pb-[env(safe-area-inset-bottom)] backdrop-blur"
+        >
           <div className="mx-auto flex w-full max-w-7xl flex-col items-center justify-between gap-4 px-4 py-8 text-center text-sm text-zinc-500 sm:flex-row sm:px-8 sm:text-left">
-            <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 sm:justify-start">
-              <div className="grid h-7 w-7 place-items-center rounded-md bg-gradient-to-br from-rose-500 to-fuchsia-500">
+            <div data-reveal-item="" className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 sm:justify-start">
+              <div className="grid h-7 w-7 place-items-center rounded-md bg-gradient-to-br from-blue-500 to-violet-500">
                 <Icon name="Film" className="h-4 w-4 text-white" />
               </div>
-              <span className="font-black tracking-tight text-white">CINEPICK</span>
+              <span className="font-display font-bold tracking-tight text-white">CINEPICK</span>
               <span className="text-zinc-600">— a taste-tuned film discovery experience</span>
             </div>
-            <p className="max-w-md text-xs sm:max-w-sm sm:text-right">
+            <p data-reveal-item="" className="max-w-md text-xs sm:max-w-sm sm:text-right">
               Built with React, Tailwind CSS, and anime.js — powered by Vite.
               Profile, watchlist, and recommendations are stored locally in your
               browser only.
@@ -429,31 +448,38 @@ function App() {
 
 function SectionHeading({ icon, eyebrow, title, subtitle }) {
   return (
-    <div className="mb-6 flex flex-col gap-3 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
+    <div
+      data-reveal=""
+      data-reveal-stagger="80"
+      className="mb-6 flex flex-col gap-3 sm:mb-8 sm:flex-row sm:items-end sm:justify-between"
+    >
       <div>
-        <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] uppercase tracking-[0.25em] text-rose-200">
+        <div
+          data-reveal-item=""
+          className="mb-2 inline-flex items-center gap-2 rounded-full border border-blue-400/20 bg-blue-500/10 px-3 py-1 text-[11px] uppercase tracking-[0.25em] text-blue-200"
+        >
           {icon}
           {eyebrow}
         </div>
-        <h2 className="break-words text-2xl font-black tracking-tight text-white min-[400px]:text-3xl sm:text-4xl">
+        <h2
+          data-reveal-item=""
+          className="section-underline font-display break-words text-2xl font-bold tracking-tight text-white min-[400px]:text-3xl sm:text-4xl"
+        >
           {title}
         </h2>
-        <p className="mt-2 max-w-xl text-sm text-zinc-400">{subtitle}</p>
+        <p data-reveal-item="" className="mt-3 max-w-xl text-sm text-zinc-400">{subtitle}</p>
       </div>
     </div>
   );
 }
 
 function BrowseGrid({ movies, onOpen, liked, onToggleLike }) {
-  const ref = useStaggerEntrance({
-    selector: "[data-card]",
-    stagger: 40,
-    deps: [movies.map((m) => m.id).join(",")],
-  });
   return (
     <div
-      ref={ref}
-      className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5"
+      data-reveal=""
+      data-reveal-items="[data-card]"
+      data-reveal-stagger="35"
+      className="perspective-row grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5"
     >
       {movies.map((m) => (
         <MovieCard

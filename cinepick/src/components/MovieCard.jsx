@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { Icon } from "./Icon";
 import { MoviePoster } from "./MoviePoster";
 import { cn } from "../lib/utils";
+import { pop, tiltMove } from "../lib/motion";
 import anime from "animejs";
 
 // ============================================================
@@ -40,7 +41,15 @@ function MovieCard({
 
   function handleLeave() {
     if (!cardRef.current) return;
-    anime({ targets: cardRef.current, translateY: 0, duration: 280, easing: "easeOutCubic" });
+    anime.remove(cardRef.current);
+    anime({
+      targets: cardRef.current,
+      translateY: 0,
+      rotateX: 0,
+      rotateY: 0,
+      duration: 520,
+      easing: "easeOutElastic(1, .55)",
+    });
     if (posterRef.current) {
       anime({ targets: posterRef.current, scale: 1, duration: 400, easing: "easeOutCubic" });
     }
@@ -48,6 +57,7 @@ function MovieCard({
 
   function handleLike(e) {
     e.stopPropagation();
+    pop(e.currentTarget);
     onToggleLike(movie.id);
   }
 
@@ -70,12 +80,13 @@ function MovieCard({
       onKeyDown={handleKeyDown}
       onMouseEnter={handleEnter}
       onMouseLeave={handleLeave}
+      onMouseMove={tiltMove}
       onFocus={handleEnter}
       onBlur={handleLeave}
       className={cn(
-        "group relative flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-white/10 bg-zinc-900/60 text-left shadow-lg shadow-black/40 backdrop-blur",
-        "transition-colors hover:border-white/25 hover:bg-zinc-900/80",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400",
+        "glow-card group relative flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#131C33]/80 text-left shadow-lg shadow-black/40 backdrop-blur [transform-style:preserve-3d]",
+        "transition-colors hover:border-white/25 hover:bg-[#1A2440]/80",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400",
         // Compact variant sized to fit ~5 cards per row on desktop.
         // (w-36=144 mobile → 2 cards · w-44=176 sm → 3 · w-52=208 md → 3-4 · w-56=224 lg → 5)
         variant === "compact" && "w-36 shrink-0 snap-start sm:w-44 md:w-52 lg:w-56",
@@ -96,7 +107,7 @@ function MovieCard({
 
         {/* Match-percent chip (used in recommendations) */}
         {typeof matchPercent === "number" && (
-          <div className="absolute right-2 top-2 rounded-full bg-gradient-to-r from-rose-500 to-fuchsia-500 px-2 py-0.5 text-[10px] font-bold text-white shadow sm:text-[11px]">
+          <div className="absolute right-2 top-2 rounded-full bg-gradient-to-r from-blue-500 to-violet-500 px-2 py-0.5 text-[10px] font-bold text-white shadow sm:text-[11px]">
             {matchPercent}% match
           </div>
         )}
@@ -109,8 +120,8 @@ function MovieCard({
           className={cn(
             "absolute bottom-2 right-2 z-10 grid h-10 w-10 place-items-center sm:h-9 sm:w-9 rounded-full border border-white/10 backdrop-blur transition-colors",
             liked
-              ? "bg-rose-500 text-white"
-              : "bg-black/60 text-white/70 hover:bg-black/80 hover:text-white"
+              ? "bg-blue-500 text-white shadow-lg shadow-blue-500/40"
+              : "bg-black/60 text-white/70 hover:bg-blue-500/30 hover:text-white"
           )}
         >
           <Icon name={liked ? "BookmarkCheck" : "Bookmark"} className="h-4 w-4" />

@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { Icon } from "./Icon";
 import { MoviePoster } from "./MoviePoster";
 import { cn } from "../lib/utils";
+import { pop, ripple } from "../lib/motion";
 import anime from "animejs";
 
 // ============================================================
@@ -49,6 +50,18 @@ function MovieModal({ movie, liked, onToggleLike, similar, onSelectSimilar, onOp
         delay: anime.stagger(80, { start: 60 }),
         easing: "easeOutCubic",
       });
+      // Genre/mood chips pop in with a tighter stagger after the blocks.
+      const chips = node.querySelectorAll("[data-modal-chip]");
+      if (chips.length) {
+        anime({
+          targets: Array.from(chips),
+          opacity: [0, 1],
+          scale: [0.7, 1],
+          duration: 420,
+          delay: anime.stagger(45, { start: 420 }),
+          easing: "easeOutBack(1.6)",
+        });
+      }
     }, 40);
     return () => clearTimeout(t);
   }, [movie]);
@@ -66,7 +79,7 @@ function MovieModal({ movie, liked, onToggleLike, similar, onSelectSimilar, onOp
         role="dialog"
         aria-modal="true"
         aria-label={movie.title}
-        className="animate-sheet-up max-h-[92dvh] w-full max-w-4xl overflow-y-auto overscroll-contain rounded-t-3xl border border-white/10 bg-zinc-950/95 text-white shadow-2xl backdrop-blur-xl sm:animate-none sm:rounded-3xl"
+        className="animate-sheet-up max-h-[92dvh] w-full max-w-4xl overflow-y-auto overscroll-contain rounded-t-3xl border border-white/10 bg-[#0B1020]/95 text-white shadow-2xl backdrop-blur-xl sm:animate-none sm:rounded-3xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Visually hidden title for screen readers */}
@@ -99,7 +112,7 @@ function MovieModal({ movie, liked, onToggleLike, similar, onSelectSimilar, onOp
           {/* Details column */}
           <div className="flex min-w-0 flex-col gap-5 p-5 sm:p-7">
             <div data-modal-block="">
-              <p className="text-xs uppercase tracking-[0.25em] text-rose-400">
+              <p className="text-xs uppercase tracking-[0.25em] text-blue-400">
                 {movie.year} · {movie.director}
               </p>
               <h3 className="mt-1 break-words text-2xl font-black leading-tight tracking-tight min-[420px]:text-3xl sm:text-4xl">
@@ -113,7 +126,8 @@ function MovieModal({ movie, liked, onToggleLike, similar, onSelectSimilar, onOp
               {movie.genres.map((g) => (
                 <span
                   key={g}
-                  className="rounded-full border border-rose-500/30 bg-rose-500/10 px-3 py-1 text-xs font-medium text-rose-200"
+                  data-modal-chip=""
+                  className="rounded-full border border-blue-500/30 bg-blue-500/10 px-3 py-1 text-xs font-medium text-blue-200"
                 >
                   {g}
                 </span>
@@ -121,7 +135,8 @@ function MovieModal({ movie, liked, onToggleLike, similar, onSelectSimilar, onOp
               {movie.moods.map((m) => (
                 <span
                   key={m}
-                  className="rounded-full border border-fuchsia-500/30 bg-fuchsia-500/10 px-3 py-1 text-xs font-medium text-fuchsia-200"
+                  data-modal-chip=""
+                  className="rounded-full border border-violet-500/30 bg-violet-500/10 px-3 py-1 text-xs font-medium text-violet-200"
                 >
                   {m}
                 </span>
@@ -153,12 +168,16 @@ function MovieModal({ movie, liked, onToggleLike, similar, onSelectSimilar, onOp
 
             <div data-modal-block="">
               <button
-                onClick={() => onToggleLike(movie.id)}
+                onClick={(e) => {
+                  ripple(e);
+                  pop(e.currentTarget);
+                  onToggleLike(movie.id);
+                }}
                 aria-pressed={liked}
                 className={cn(
-                  "inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold transition-colors sm:w-auto sm:py-2.5",
+                  "ripple-btn inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold transition-colors sm:w-auto sm:py-2.5",
                   liked
-                    ? "bg-rose-500 text-white hover:bg-rose-600"
+                    ? "bg-blue-500 text-white shadow-lg shadow-blue-500/35 hover:bg-blue-600"
                     : "bg-white/10 text-white hover:bg-white/20"
                 )}
               >
@@ -176,7 +195,7 @@ function MovieModal({ movie, liked, onToggleLike, similar, onSelectSimilar, onOp
             data-modal-block=""
           >
             <h4 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-zinc-300">
-              <Icon name="Sparkles" className="h-4 w-4 text-rose-400" />
+              <Icon name="Sparkles" className="h-4 w-4 text-blue-400" />
               Because you like {movie.title}
             </h4>
             <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6">
@@ -184,7 +203,7 @@ function MovieModal({ movie, liked, onToggleLike, similar, onSelectSimilar, onOp
                 <button
                   key={s.movie.id}
                   onClick={() => onSelectSimilar(s.movie)}
-                  className="group flex flex-col overflow-hidden rounded-lg border border-white/10 bg-zinc-900/60 text-left transition-colors hover:border-rose-400/50 hover:bg-zinc-900"
+                  className="group flex flex-col overflow-hidden rounded-lg border border-white/10 bg-[#131C33]/80 text-left transition-colors hover:border-blue-400/50 hover:bg-[#111A2E]"
                   aria-label={`Open ${s.movie.title}`}
                 >
                   <div className="aspect-[2/3] w-full overflow-hidden">
