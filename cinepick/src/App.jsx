@@ -88,6 +88,57 @@ function App() {
     document.querySelectorAll("[data-reveal]").forEach(observeReveal);
   }, [watchlistMovies.length, recommendations.length, browseExpanded]);
 
+  // Scroll progress bar + back-to-top visibility — DOM-direct (no React
+  // state) so scrolling never re-renders the page's 150+ movie cards.
+  useEffect(() => {
+    const bar = progressRef.current;
+    const btn = topBtnRef.current;
+    function onScroll() {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = max > 0 ? Math.min(1, window.scrollY / max) : 0;
+      if (bar) bar.style.transform = `scaleX(${ratio})`;
+      if (btn)
+        btn.classList.toggle(
+            "is-visible",
+            window.scrollY > window.innerHeight * 1.2
+        );
+    }
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+
+  // Keyboard shortcuts for power viewers: Ctrl/Cmd+K toggles search,
+  // "/" opens it (ignored while typing in a field).
+  useEffect(() => {
+    if (!activeId || profileGateOpen) return;
+    function onKey(e) {
+      const t = e.target;
+      const typing =
+          !!t &&
+          (t.tagName === "INPUT" ||
+              t.tagName === "TEXTAREA" ||
+              t.isContentEditable);
+      if (
+          (e.ctrlKey || e.metaKey) &&
+          !e.altKey &&
+          (e.key === "k" || e.key === "K")
+      ) {
+        e.preventDefault();
+        setSearchOpen((v) => !v);
+      } else if (e.key === "/" && !typing) {
+        e.preventDefault();
+        setSearchOpen(true);
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [activeId, profileGateOpen]);
+
   // Genre rows — includes "Animation" so the Anime sidebar item has a target.
   const genreRows = useMemo(() => {
     return ["Sci-Fi", "Drama", "Thriller", "Action", "Crime", "Adventure", "Animation"].map((g) => ({
@@ -104,9 +155,15 @@ function App() {
   const browseRef = useRef(null);
   const watchlistRef = useRef(null);
   const genreRowRefs = useRef({});
+  const progressRef = useRef(null);
+  const topBtnRef = useRef(null);
 
   function jumpToHome() {
     window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  function scrollToTop() {
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
   }
   function jumpTo(el) {
     el?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -163,7 +220,6 @@ function App() {
         <Sidebar
             onJumpHome={jumpToHome}
             onJumpTrending={jumpToTrending}
-            onJumpTop10={jumpToTop10}
             onJumpQuiz={jumpToQuiz}
             onJumpBrowse={jumpToBrowse}
             onJumpWatchlist={jumpToWatchlist}
@@ -451,6 +507,23 @@ function App() {
             liked={watchlist.isLiked}
             onToggleLike={watchlist.toggle}
         />
+
+        {/* === SCROLL PROGRESS + BACK TO TOP === */}
+        <div
+            ref={progressRef}
+            aria-hidden="true"
+            className="scroll-progress-bar fixed inset-x-0 top-0 z-[70] h-0.5 bg-gradient-to-r from-blue-500 to-violet-500"
+            style={{ transform: "scaleX(0)" }}
+        />
+        <button
+            ref={topBtnRef}
+            type="button"
+            onClick={scrollToTop}
+            aria-label="Back to top"
+            className="back-to-top fixed bottom-6 right-6 z-40 grid h-11 w-11 place-items-center rounded-full border border-white/10 bg-[#0B1020]/90 text-zinc-300 shadow-lg shadow-black/40 backdrop-blur transition-colors hover:border-blue-400/50 hover:text-white sm:bottom-8 sm:right-8"
+        >
+          <Icon name="ChevronUp" className="h-5 w-5" />
+        </button>
       </div>
   );
 }
